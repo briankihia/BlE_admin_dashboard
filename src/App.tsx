@@ -1,0 +1,144 @@
+import React, { useState } from 'react';
+import { Overview } from './components/Overview';
+import { Sessions } from './components/Sessions';
+import { StudentsRisk } from './components/StudentsRisk';
+import { Security } from './components/Security';
+import { AskTheData } from './components/AskTheData';
+
+type ViewType = 'overview' | 'sessions' | 'students' | 'security' | 'ask';
+
+export const App: React.FC = () => {
+  const [currentView, setCurrentView] = useState<ViewType>('overview');
+  const [dataSnapshot, setDataSnapshot] = useState<any>(null);
+
+  const titles: Record<ViewType, string> = {
+    overview: "Overview",
+    sessions: "Sessions",
+    students: "Students",
+    security: "Security & Integrity",
+    ask: "Ask the Data"
+  };
+
+  const subs: Record<ViewType, string> = {
+    overview: "Semester 2 · 13 Jul 2026 · All departments",
+    sessions: "Semester 2 · Today's schedule",
+    students: "Semester 2 · Attendance threshold: 75%",
+    security: "Semester 2 · Last 30 days",
+    ask: "Query the live dataset in natural language"
+  };
+
+  const handleDataSnapshot = (snapshot: any) => {
+    setDataSnapshot(snapshot);
+  };
+
+  const renderView = () => {
+    switch (currentView) {
+      case 'overview':
+        return <Overview onDataSnapshot={handleDataSnapshot} />;
+      case 'sessions':
+        return <Sessions />;
+      case 'students':
+        return <StudentsRisk />;
+      case 'security':
+        return <Security />;
+      case 'ask':
+        return <AskTheData dataSnapshot={dataSnapshot} />;
+      default:
+        return <Overview onDataSnapshot={handleDataSnapshot} />;
+    }
+  };
+
+  return (
+    <div className="app">
+      {/* SIDEBAR */}
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark">
+            <span className="dot"></span>
+            ATTENDA
+          </div>
+          <div className="brand-sub">Audit Console — JKUAT</div>
+        </div>
+        <nav className="nav">
+          <div className="nav-label">Analytics</div>
+          <div
+            className={`nav-item ${currentView === 'overview' ? 'active' : ''}`}
+            onClick={() => setCurrentView('overview')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <rect x="3" y="12" width="4" height="8" />
+              <rect x="10" y="7" width="4" height="13" />
+              <rect x="17" y="3" width="4" height="17" />
+            </svg>
+            Overview
+          </div>
+          <div
+            className={`nav-item ${currentView === 'sessions' ? 'active' : ''}`}
+            onClick={() => setCurrentView('sessions')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <rect x="3" y="4" width="18" height="17" rx="1.5" />
+              <path d="M3 9h18M8 2v4M16 2v4" />
+            </svg>
+            Sessions
+          </div>
+          <div
+            className={`nav-item ${currentView === 'students' ? 'active' : ''}`}
+            onClick={() => setCurrentView('students')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <circle cx="12" cy="8" r="3.2" />
+              <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+            </svg>
+            Students
+          </div>
+          <div
+            className={`nav-item ${currentView === 'security' ? 'active' : ''}`}
+            onClick={() => setCurrentView('security')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+            </svg>
+            Security &amp; Integrity
+          </div>
+          <div className="nav-label">Intelligence</div>
+          <div
+            className={`nav-item ${currentView === 'ask' ? 'active' : ''}`}
+            onClick={() => setCurrentView('ask')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6L12 2z" />
+            </svg>
+            Ask the Data
+          </div>
+        </nav>
+        <div className="sidebar-foot">
+          <div className="live">Live sync — Redis channel</div>
+          Last event 12s ago
+        </div>
+      </aside>
+
+      {/* MAIN */}
+      <main className="main">
+        <div className="topbar">
+          <div>
+            <h1 id="topbar-title">{titles[currentView]}</h1>
+            <div className="sub" id="topbar-sub">{subs[currentView]}</div>
+          </div>
+          <div className="topbar-right">
+            <div className="chip ok">● 3 sessions in progress</div>
+            <div className="chip">BLE tokens rotating · 60s</div>
+            <div className="admin-pill">BK</div>
+          </div>
+        </div>
+
+        {/* Dynamic Views wrapper */}
+        <section className="view active">
+          {renderView()}
+        </section>
+      </main>
+    </div>
+  );
+};
+
+export default App;
