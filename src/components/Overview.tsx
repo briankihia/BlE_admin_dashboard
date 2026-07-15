@@ -204,33 +204,35 @@ export const Overview: React.FC<OverviewProps> = ({ onDataSnapshot }) => {
               Live verification ledger<span className="n">/ streaming</span>
             </div>
           </div>
-          <table className="ledger">
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Student</th>
-                <th>Course</th>
-                <th>Method</th>
-                <th>Outcome</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ledger.map((r, i) => (
-                <tr key={i}>
-                  <td>{r.time}</td>
-                  <td>{r.student}</td>
-                  <td>{r.course}</td>
-                  <td>
-                    <span className="method-icon">{r.method.icon}</span>
-                    {r.method.name}
-                  </td>
-                  <td>
-                    <span className={`badge ${r.outcome.cls}`}>{r.outcome.label}</span>
-                  </td>
+          <div className="table-wrap">
+            <table className="ledger">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Method</th>
+                  <th>Outcome</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ledger.map((r, i) => (
+                  <tr key={i}>
+                    <td>{r.time}</td>
+                    <td>{r.student}</td>
+                    <td>{r.course}</td>
+                    <td>
+                      <span className="method-icon">{r.method.icon}</span>
+                      {r.method.name}
+                    </td>
+                    <td>
+                      <span className={`badge ${r.outcome.cls}`}>{r.outcome.label}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="panel">

@@ -1,15 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Overview } from './components/Overview';
 import { Sessions } from './components/Sessions';
 import { StudentsRisk } from './components/StudentsRisk';
 import { Security } from './components/Security';
 import { AskTheData } from './components/AskTheData';
+import { Login } from './components/Login';
 
 type ViewType = 'overview' | 'sessions' | 'students' | 'security' | 'ask';
 
 export const App: React.FC = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return !!localStorage.getItem('admin_token');
+  });
+  const [user, setUser] = useState<any>(() => {
+    const u = localStorage.getItem('admin_user');
+    return u ? JSON.parse(u) : null;
+  });
   const [currentView, setCurrentView] = useState<ViewType>('overview');
   const [dataSnapshot, setDataSnapshot] = useState<any>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const handleAuthFailed = () => {
+      setIsAuthenticated(false);
+      setUser(null);
+    };
+    window.addEventListener('admin-auth-failed', handleAuthFailed);
+    return () => window.removeEventListener('admin-auth-failed', handleAuthFailed);
+  }, []);
+
+  const handleLoginSuccess = (token: string, userProfile: any) => {
+    localStorage.setItem('admin_token', token);
+    localStorage.setItem('admin_user', JSON.stringify(userProfile));
+    setUser(userProfile);
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_user');
+    setUser(null);
+    setIsAuthenticated(false);
+  };
+
+  const getInitials = () => {
+    if (!user) return 'AD';
+    if (user.first_name && user.last_name) {
+      return (user.first_name[0] + user.last_name[0]).toUpperCase();
+    }
+    return user.username.slice(0, 2).toUpperCase();
+  };
 
   const titles: Record<ViewType, string> = {
     overview: "Overview",
@@ -48,22 +88,49 @@ export const App: React.FC = () => {
     }
   };
 
+  if (!isAuthenticated) {
+    return <Login onLoginSuccess={handleLoginSuccess} />;
+  }
+
   return (
     <div className="app">
+      {/* SIDEBAR OVERLAY */}
+      <div 
+        className={`sidebar-overlay ${isSidebarOpen ? 'active' : ''}`}
+        onClick={() => setIsSidebarOpen(false)}
+      />
+
       {/* SIDEBAR */}
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">
-            <span className="dot"></span>
-            ATTENDA
+      <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
+        <div className="brand" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div className="brand-mark">
+              <span className="dot"></span>
+              ATTENDA
+            </div>
+            <div className="brand-sub">Audit Console — JKUAT</div>
           </div>
-          <div className="brand-sub">Audit Console — JKUAT</div>
+          <button 
+            className="sidebar-close"
+            onClick={() => setIsSidebarOpen(false)}
+            style={{
+              display: 'none',
+              background: 'none',
+              border: 'none',
+              color: 'var(--ink-dim)',
+              fontSize: '18px',
+              cursor: 'pointer',
+              padding: '4px'
+            }}
+          >
+            ✕
+          </button>
         </div>
         <nav className="nav">
           <div className="nav-label">Analytics</div>
           <div
             className={`nav-item ${currentView === 'overview' ? 'active' : ''}`}
-            onClick={() => setCurrentView('overview')}
+            onClick={() => { setCurrentView('overview'); setIsSidebarOpen(false); }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <rect x="3" y="12" width="4" height="8" />
@@ -74,7 +141,7 @@ export const App: React.FC = () => {
           </div>
           <div
             className={`nav-item ${currentView === 'sessions' ? 'active' : ''}`}
-            onClick={() => setCurrentView('sessions')}
+            onClick={() => { setCurrentView('sessions'); setIsSidebarOpen(false); }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <rect x="3" y="4" width="18" height="17" rx="1.5" />
@@ -84,7 +151,7 @@ export const App: React.FC = () => {
           </div>
           <div
             className={`nav-item ${currentView === 'students' ? 'active' : ''}`}
-            onClick={() => setCurrentView('students')}
+            onClick={() => { setCurrentView('students'); setIsSidebarOpen(false); }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <circle cx="12" cy="8" r="3.2" />
@@ -94,7 +161,7 @@ export const App: React.FC = () => {
           </div>
           <div
             className={`nav-item ${currentView === 'security' ? 'active' : ''}`}
-            onClick={() => setCurrentView('security')}
+            onClick={() => { setCurrentView('security'); setIsSidebarOpen(false); }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
@@ -104,7 +171,7 @@ export const App: React.FC = () => {
           <div className="nav-label">Intelligence</div>
           <div
             className={`nav-item ${currentView === 'ask' ? 'active' : ''}`}
-            onClick={() => setCurrentView('ask')}
+            onClick={() => { setCurrentView('ask'); setIsSidebarOpen(false); }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6L12 2z" />
@@ -121,14 +188,66 @@ export const App: React.FC = () => {
       {/* MAIN */}
       <main className="main">
         <div className="topbar">
-          <div>
-            <h1 id="topbar-title">{titles[currentView]}</h1>
-            <div className="sub" id="topbar-sub">{subs[currentView]}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button 
+              className="menu-toggle" 
+              onClick={() => setIsSidebarOpen(true)}
+              style={{
+                display: 'none',
+                background: 'none',
+                border: '1px solid var(--line)',
+                color: 'var(--ink)',
+                cursor: 'pointer',
+                padding: '8px',
+                borderRadius: 'var(--radius)',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <div>
+              <h1 id="topbar-title">{titles[currentView]}</h1>
+              <div className="sub" id="topbar-sub">{subs[currentView]}</div>
+            </div>
           </div>
           <div className="topbar-right">
             <div className="chip ok">● 3 sessions in progress</div>
             <div className="chip">BLE tokens rotating · 60s</div>
-            <div className="admin-pill">BK</div>
+            <div className="admin-profile" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="admin-pill" title={`${user?.first_name || ''} ${user?.last_name || ''}`}>
+                {getInitials()}
+              </div>
+              <button 
+                className="logout-btn" 
+                onClick={handleLogout}
+                style={{
+                  background: 'none',
+                  border: '1px solid var(--line)',
+                  color: 'var(--ink-dim)',
+                  fontFamily: 'var(--mono)',
+                  fontSize: '11px',
+                  padding: '5px 10px',
+                  borderRadius: 'var(--radius)',
+                  cursor: 'pointer',
+                  transition: 'color .12s, border-color .12s'
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.color = 'var(--rust)';
+                  e.currentTarget.style.borderColor = 'var(--rust-dim)';
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.color = 'var(--ink-dim)';
+                  e.currentTarget.style.borderColor = 'var(--line)';
+                }}
+              >
+                Logout
+              </button>
+            </div>
           </div>
         </div>
 

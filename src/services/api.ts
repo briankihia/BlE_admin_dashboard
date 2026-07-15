@@ -4,7 +4,22 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 async function fetchJson<T>(endpoint: string, fallback: T): Promise<T> {
   try {
-    const res = await fetch(`${API_BASE}${endpoint}`);
+    const token = localStorage.getItem('admin_token');
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      headers
+    });
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('admin_user');
+      window.dispatchEvent(new Event('admin-auth-failed'));
+      throw new Error('Unauthorized');
+    }
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     return await res.json() as T;
   } catch (err) {
@@ -68,11 +83,24 @@ export async function getSecurityData(): Promise<SecurityData> {
 
 export async function askAI(query: string, currentSnapshot: any): Promise<string> {
   try {
+    const token = localStorage.getItem('admin_token');
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json'
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
     const res = await fetch(`${API_BASE}/api/admin/ask/`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ query, dataset: currentSnapshot })
     });
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('admin_user');
+      window.dispatchEvent(new Event('admin-auth-failed'));
+      throw new Error('Unauthorized');
+    }
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     const data = await res.json();
     return data.answer || data.content || '';

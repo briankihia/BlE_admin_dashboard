@@ -24,44 +24,46 @@ export const Sessions: React.FC = () => {
         Every lecture instance with BLE beacon lifecycle, verification counts, and presence continuity.
       </div>
       <div className="panel">
-        <table className="ledger">
-          <thead>
-            <tr>
-              <th>Session</th>
-              <th>Course</th>
-              <th>Lecturer</th>
-              <th>Hall</th>
-              <th>Enrolled</th>
-              <th>Verified</th>
-              <th>Left early</th>
-              <th>Avg. verify time</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sessions.map((s, i) => {
-              const verifiedPercentage = Math.round((s.verified / s.enrolled) * 100);
-              const statusCls = s.status === 'Completed' ? 'verified' : (s.status === 'In progress' ? 'left' : 'rejected');
-              return (
-                <tr key={i}>
-                  <td>{s.id}</td>
-                  <td>{s.course}</td>
-                  <td>{s.lecturer}</td>
-                  <td>{s.hall}</td>
-                  <td>{s.enrolled}</td>
-                  <td>
-                    {s.verified} <span style={{ color: 'var(--ink-faint)' }}>({verifiedPercentage}%)</span>
-                  </td>
-                  <td>{s.leftEarly}</td>
-                  <td>{s.avgVerify}</td>
-                  <td>
-                    <span className={`badge ${statusCls}`}>{s.status}</span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table className="ledger">
+            <thead>
+              <tr>
+                <th>Session</th>
+                <th>Course</th>
+                <th>Lecturer</th>
+                <th>Hall</th>
+                <th>Enrolled</th>
+                <th>Verified</th>
+                <th>Left early</th>
+                <th>Avg. verify time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sessions.map((s, i) => {
+                const verifiedPercentage = Math.round((s.verified / s.enrolled) * 100);
+                const statusCls = s.status === 'Completed' ? 'verified' : (s.status === 'In progress' ? 'left' : 'rejected');
+                return (
+                  <tr key={i}>
+                    <td>{s.id}</td>
+                    <td>{s.course}</td>
+                    <td>{s.lecturer}</td>
+                    <td>{s.hall}</td>
+                    <td>{s.enrolled}</td>
+                    <td>
+                      {s.verified} <span style={{ color: 'var(--ink-faint)' }}>({verifiedPercentage}%)</span>
+                    </td>
+                    <td>{s.leftEarly}</td>
+                    <td>{s.avgVerify}</td>
+                    <td>
+                      <span className={`badge ${statusCls}`}>{s.status}</span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         <div className="subtle-table-note">
           Showing today's {sessions.length} sessions. BLE tokens rotate every 60s per session; stale-token rejections are logged under Security &amp; Integrity.
         </div>
