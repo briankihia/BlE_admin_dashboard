@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Overview } from './components/Overview';
 import { Sessions } from './components/Sessions';
-import { StudentsRisk } from './components/StudentsRisk';
+import { Users } from './components/Users';
 import { Security } from './components/Security';
 import { AskTheData } from './components/AskTheData';
 import { Login } from './components/Login';
+import { Tenants } from './components/Tenants';
 
-type ViewType = 'overview' | 'sessions' | 'students' | 'security' | 'ask';
+type ViewType = 'overview' | 'sessions' | 'users' | 'security' | 'ask' | 'tenants';
 
 export const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -24,14 +25,18 @@ export const App: React.FC = () => {
     const handleAuthFailed = () => {
       setIsAuthenticated(false);
       setUser(null);
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('admin_user');
+      localStorage.removeItem('admin_tenant');
     };
     window.addEventListener('admin-auth-failed', handleAuthFailed);
     return () => window.removeEventListener('admin-auth-failed', handleAuthFailed);
   }, []);
 
-  const handleLoginSuccess = (token: string, userProfile: any) => {
+  const handleLoginSuccess = (token: string, userProfile: any, tenant: string) => {
     localStorage.setItem('admin_token', token);
     localStorage.setItem('admin_user', JSON.stringify(userProfile));
+    localStorage.setItem('admin_tenant', tenant);
     setUser(userProfile);
     setIsAuthenticated(true);
   };
@@ -39,6 +44,7 @@ export const App: React.FC = () => {
   const handleLogout = () => {
     localStorage.removeItem('admin_token');
     localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_tenant');
     setUser(null);
     setIsAuthenticated(false);
   };
@@ -54,17 +60,19 @@ export const App: React.FC = () => {
   const titles: Record<ViewType, string> = {
     overview: "Overview",
     sessions: "Sessions",
-    students: "Students",
+    users: "User Registry",
     security: "Security & Integrity",
-    ask: "Ask the Data"
+    ask: "Ask the Data",
+    tenants: "Manage Tenants"
   };
 
   const subs: Record<ViewType, string> = {
     overview: "Semester 2 · 13 Jul 2026 · All departments",
     sessions: "Semester 2 · Today's schedule",
-    students: "Semester 2 · Attendance threshold: 75%",
+    users: "Semester 2 · Provision and audit rosters",
     security: "Semester 2 · Last 30 days",
-    ask: "Query the live dataset in natural language"
+    ask: "Query the live dataset in natural language",
+    tenants: "SaaS Control Center · Onboard and audit clients"
   };
 
   const handleDataSnapshot = (snapshot: any) => {
@@ -77,12 +85,14 @@ export const App: React.FC = () => {
         return <Overview onDataSnapshot={handleDataSnapshot} />;
       case 'sessions':
         return <Sessions />;
-      case 'students':
-        return <StudentsRisk />;
+      case 'users':
+        return <Users />;
       case 'security':
         return <Security />;
       case 'ask':
         return <AskTheData dataSnapshot={dataSnapshot} />;
+      case 'tenants':
+        return <Tenants />;
       default:
         return <Overview onDataSnapshot={handleDataSnapshot} />;
     }
@@ -108,7 +118,7 @@ export const App: React.FC = () => {
               <span className="dot"></span>
               ATTENDA
             </div>
-            <div className="brand-sub">Audit Console — JKUAT</div>
+            <div className="brand-sub">Audit Console — {user?.tenant_name || 'System'}</div>
           </div>
           <button 
             className="sidebar-close"
@@ -137,8 +147,22 @@ export const App: React.FC = () => {
               <rect x="10" y="7" width="4" height="13" />
               <rect x="17" y="3" width="4" height="17" />
             </svg>
-            Overview
+            {user?.is_superuser ? 'Global Overview' : 'Overview'}
           </div>
+          {user?.is_superuser && (
+            <div
+              className={`nav-item ${currentView === 'tenants' ? 'active' : ''}`}
+              onClick={() => { setCurrentView('tenants'); setIsSidebarOpen(false); }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              Manage Tenants
+            </div>
+          )}
           <div
             className={`nav-item ${currentView === 'sessions' ? 'active' : ''}`}
             onClick={() => { setCurrentView('sessions'); setIsSidebarOpen(false); }}
@@ -150,14 +174,14 @@ export const App: React.FC = () => {
             Sessions
           </div>
           <div
-            className={`nav-item ${currentView === 'students' ? 'active' : ''}`}
-            onClick={() => { setCurrentView('students'); setIsSidebarOpen(false); }}
+            className={`nav-item ${currentView === 'users' ? 'active' : ''}`}
+            onClick={() => { setCurrentView('users'); setIsSidebarOpen(false); }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <circle cx="12" cy="8" r="3.2" />
               <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
             </svg>
-            Students
+            User Registry
           </div>
           <div
             className={`nav-item ${currentView === 'security' ? 'active' : ''}`}

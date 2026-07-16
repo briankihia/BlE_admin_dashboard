@@ -11,6 +11,10 @@ async function fetchJson<T>(endpoint: string, fallback: T): Promise<T> {
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
+    const tenant = localStorage.getItem('admin_tenant');
+    if (tenant) {
+      headers['X-Tenant'] = tenant;
+    }
     const res = await fetch(`${API_BASE}${endpoint}`, {
       headers
     });
@@ -81,6 +85,149 @@ export async function getSecurityData(): Promise<SecurityData> {
   });
 }
 
+export interface TenantData {
+  id: number;
+  name: string;
+  subdomain: string;
+  is_active: boolean;
+  created_at: string;
+  students_count: number;
+  lecturers_count: number;
+  sessions_count: number;
+}
+
+export async function getTenants(): Promise<TenantData[]> {
+  return fetchJson<TenantData[]>('/api/admin/tenants/', []);
+}
+
+export async function createTenant(
+  name: string, 
+  subdomain: string,
+  adminUsername: string,
+  adminEmail: string,
+  adminPassword: string
+): Promise<TenantData> {
+  const token = localStorage.getItem('admin_token');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const res = await fetch(`${API_BASE}/api/admin/tenants/`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ 
+      name, 
+      subdomain, 
+      admin_username: adminUsername, 
+      admin_email: adminEmail, 
+      admin_password: adminPassword 
+    })
+  });
+  if (res.status === 401 || res.status === 403) {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_tenant');
+    window.dispatchEvent(new Event('admin-auth-failed'));
+    throw new Error('Unauthorized');
+  }
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.error || `HTTP error! status: ${res.status}`);
+  }
+  return await res.json() as TenantData;
+}
+
+export interface StudentUser {
+  id: number;
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  primary_device_id: string;
+  attendance_rate: number;
+}
+
+export interface LecturerUser {
+  id: number;
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  sessions_count: number;
+}
+
+export interface UserRegistryData {
+  students: StudentUser[];
+  lecturers: LecturerUser[];
+}
+
+export async function getUsers(): Promise<UserRegistryData> {
+  return fetchJson<UserRegistryData>('/api/admin/users/', { students: [], lecturers: [] });
+}
+
+export async function createUser(userData: Record<string, string>): Promise<any> {
+  const token = localStorage.getItem('admin_token');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const tenant = localStorage.getItem('admin_tenant');
+  if (tenant) {
+    headers['X-Tenant'] = tenant;
+  }
+  const res = await fetch(`${API_BASE}/api/admin/users/`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(userData)
+  });
+  if (res.status === 401 || res.status === 403) {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_tenant');
+    window.dispatchEvent(new Event('admin-auth-failed'));
+    throw new Error('Unauthorized');
+  }
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.error || `HTTP error! status: ${res.status}`);
+  }
+  return await res.json();
+}
+
+export async function resetDevice(username: string): Promise<any> {
+  const token = localStorage.getItem('admin_token');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const tenant = localStorage.getItem('admin_tenant');
+  if (tenant) {
+    headers['X-Tenant'] = tenant;
+  }
+  const res = await fetch(`${API_BASE}/api/admin/users/${username}/reset-device/`, {
+    method: 'POST',
+    headers
+  });
+  if (res.status === 401 || res.status === 403) {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_tenant');
+    window.dispatchEvent(new Event('admin-auth-failed'));
+    throw new Error('Unauthorized');
+  }
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.error || `HTTP error! status: ${res.status}`);
+  }
+  return await res.json();
+}
+
 export async function askAI(query: string, currentSnapshot: any): Promise<string> {
   try {
     const token = localStorage.getItem('admin_token');
@@ -89,6 +236,10 @@ export async function askAI(query: string, currentSnapshot: any): Promise<string
     };
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
+    }
+    const tenant = localStorage.getItem('admin_tenant');
+    if (tenant) {
+      headers['X-Tenant'] = tenant;
     }
     const res = await fetch(`${API_BASE}/api/admin/ask/`, {
       method: 'POST',
