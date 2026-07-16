@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { API_BASE } from '../services/api';
+
 
 interface LoginProps {
   onLoginSuccess: (token: string, user: any, tenant: string) => void;
@@ -29,7 +31,6 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     setError(null);
     setLoading(true);
 
-    const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
     try {
       const headers: Record<string, string> = {
