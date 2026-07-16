@@ -228,6 +228,67 @@ export async function resetDevice(username: string): Promise<any> {
   return await res.json();
 }
 
+export async function updateUser(username: string, userData: Record<string, string>): Promise<any> {
+  const token = localStorage.getItem('admin_token');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const tenant = localStorage.getItem('admin_tenant');
+  if (tenant) {
+    headers['X-Tenant'] = tenant;
+  }
+  const res = await fetch(`${API_BASE}/api/admin/users/${username}/`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify(userData)
+  });
+  if (res.status === 401 || res.status === 403) {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_tenant');
+    window.dispatchEvent(new Event('admin-auth-failed'));
+    throw new Error('Unauthorized');
+  }
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.error || `HTTP error! status: ${res.status}`);
+  }
+  return await res.json();
+}
+
+export async function deleteUser(username: string): Promise<any> {
+  const token = localStorage.getItem('admin_token');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const tenant = localStorage.getItem('admin_tenant');
+  if (tenant) {
+    headers['X-Tenant'] = tenant;
+  }
+  const res = await fetch(`${API_BASE}/api/admin/users/${username}/`, {
+    method: 'DELETE',
+    headers
+  });
+  if (res.status === 401 || res.status === 403) {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_tenant');
+    window.dispatchEvent(new Event('admin-auth-failed'));
+    throw new Error('Unauthorized');
+  }
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.error || `HTTP error! status: ${res.status}`);
+  }
+  return await res.json();
+}
+
 export async function askAI(query: string, currentSnapshot: any): Promise<string> {
   try {
     const token = localStorage.getItem('admin_token');
