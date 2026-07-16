@@ -33,7 +33,7 @@ export const StudentsRisk: React.FC = () => {
     <>
       <div className="section-title">Students at risk</div>
       <div className="section-sub">
-        Below JKUAT's 75% minimum attendance threshold, ranked by severity. IDs shown in place of names to limit exposure on this view.
+        Below the 75% minimum attendance threshold, ranked by severity. IDs shown in place of names to limit exposure on this view.
       </div>
       <div className="panel">
         <div className="table-wrap">

@@ -1,10 +1,24 @@
 import React, { useState } from 'react';
 
 interface LoginProps {
-  onLoginSuccess: (token: string, user: any) => void;
+  onLoginSuccess: (token: string, user: any, tenant: string) => void;
 }
 
 export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
+  const getSubdomainFromUrl = () => {
+    const host = window.location.hostname;
+    const parts = host.split('.');
+    if (parts.length > 2) {
+      return parts[0].toLowerCase();
+    }
+    if (parts.length === 2 && parts[1] === 'localhost') {
+      return parts[0].toLowerCase();
+    }
+    return '';
+  };
+
+  const initialTenant = getSubdomainFromUrl();
+  const [tenantSubdomain, setTenantSubdomain] = useState(initialTenant);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -18,11 +32,16 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
     try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (tenantSubdomain) {
+        headers['X-Tenant'] = tenantSubdomain;
+      }
+
       const loginRes = await fetch(`${API_BASE}/api/auth/login/`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: JSON.stringify({ username, password }),
       });
 
@@ -36,6 +55,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       const profileRes = await fetch(`${API_BASE}/api/auth/profile/`, {
         headers: {
           'Authorization': `Bearer ${tokens.access}`,
+          'X-Tenant': tenantSubdomain
         },
       });
 
@@ -50,7 +70,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
         throw new Error('Access denied. Administrator privileges required.');
       }
 
-      onLoginSuccess(tokens.access, profile);
+      onLoginSuccess(tokens.access, profile, tenantSubdomain);
     } catch (err: any) {
       setError(err.message || 'An error occurred during authentication');
     } finally {
@@ -66,7 +86,9 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             <span className="dot"></span>
             ATTENDA
           </div>
-          <div className="login-subtitle">Audit Console — JKUAT</div>
+          <div className="login-subtitle">
+            {tenantSubdomain ? `${tenantSubdomain.toUpperCase()} Portal` : 'Audit Console'}
+          </div>
         </div>
         
         <div className="login-title">Administrator Authentication</div>
@@ -78,6 +100,21 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
         )}
 
         <form onSubmit={handleSubmit}>
+          {!initialTenant && (
+            <div className="login-group">
+              <label className="login-label">Tenant Subdomain</label>
+              <input
+                type="text"
+                className="login-field"
+                value={tenantSubdomain}
+                onChange={(e) => setTenantSubdomain(e.target.value)}
+                placeholder="e.g. jkuat"
+                required
+                disabled={loading}
+              />
+            </div>
+          )}
+
           <div className="login-group">
             <label className="login-label">Username</label>
             <input
