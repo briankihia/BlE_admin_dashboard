@@ -6,6 +6,7 @@ import { Security } from './components/Security';
 import { AskTheData } from './components/AskTheData';
 import { Login } from './components/Login';
 import { Tenants } from './components/Tenants';
+import { getTerminology } from './utils/terminology';
 
 type ViewType = 'overview' | 'sessions' | 'users' | 'security' | 'ask' | 'tenants';
 
@@ -20,6 +21,26 @@ export const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewType>('overview');
   const [dataSnapshot, setDataSnapshot] = useState<any>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+
+  const terms = getTerminology(user);
+
+  const titles: Record<ViewType, string> = {
+    overview: user?.tenant_type === 'ENTERPRISE' ? "Shift Console" : "Overview",
+    sessions: terms.sessionPlural,
+    users: user?.tenant_type === 'ENTERPRISE' ? "Personnel Registry" : "User Registry",
+    security: "Security & Integrity",
+    ask: "Ask the Data",
+    tenants: "Manage Tenants"
+  };
+
+  const subs: Record<ViewType, string> = {
+    overview: `${terms.subOverview} · 13 Jul 2026 · All departments`,
+    sessions: `${terms.subOverview} · Today's schedule`,
+    users: `${terms.subOverview} · ${terms.registrySubtitle}`,
+    security: `${terms.subOverview} · Last 30 days`,
+    ask: "Query the live dataset in natural language",
+    tenants: "SaaS Control Center · Onboard and audit clients"
+  };
 
   useEffect(() => {
     const handleAuthFailed = () => {
@@ -55,24 +76,6 @@ export const App: React.FC = () => {
       return (user.first_name[0] + user.last_name[0]).toUpperCase();
     }
     return user.username.slice(0, 2).toUpperCase();
-  };
-
-  const titles: Record<ViewType, string> = {
-    overview: "Overview",
-    sessions: "Sessions",
-    users: "User Registry",
-    security: "Security & Integrity",
-    ask: "Ask the Data",
-    tenants: "Manage Tenants"
-  };
-
-  const subs: Record<ViewType, string> = {
-    overview: "Semester 2 · 13 Jul 2026 · All departments",
-    sessions: "Semester 2 · Today's schedule",
-    users: "Semester 2 · Provision and audit rosters",
-    security: "Semester 2 · Last 30 days",
-    ask: "Query the live dataset in natural language",
-    tenants: "SaaS Control Center · Onboard and audit clients"
   };
 
   const handleDataSnapshot = (snapshot: any) => {

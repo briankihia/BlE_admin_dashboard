@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { getUsers, createUser, resetDevice, updateUser, deleteUser, type StudentUser, type LecturerUser } from '../services/api';
+import { getTerminology } from '../utils/terminology';
 
 export const Users: React.FC = () => {
   const [students, setStudents] = useState<StudentUser[]>([]);
   const [lecturers, setLecturers] = useState<LecturerUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'students' | 'lecturers' | 'add'>('students');
+
+  const adminUser = JSON.parse(localStorage.getItem('admin_user') || '{}');
+  const terms = getTerminology(adminUser);
 
   // Form states (Add User)
   const [username, setUsername] = useState('');
@@ -186,7 +190,7 @@ export const Users: React.FC = () => {
             fontWeight: activeTab === 'students' ? 600 : 400
           }}
         >
-          🎓 Students Registry ({students.length})
+          🎓 {terms.attendeePlural} Registry ({students.length})
         </div>
         <div 
           className={`ex-chip ${activeTab === 'lecturers' ? 'active' : ''}`}
@@ -198,7 +202,7 @@ export const Users: React.FC = () => {
             fontWeight: activeTab === 'lecturers' ? 600 : 400
           }}
         >
-          🧑‍🏫 Lecturers Registry ({lecturers.length})
+          🧑‍💼 {terms.facilitatorPlural} Registry ({lecturers.length})
         </div>
         <div 
           className={`ex-chip ${activeTab === 'add' ? 'active' : ''}`}
@@ -218,7 +222,7 @@ export const Users: React.FC = () => {
       {activeTab === 'students' && (
         <div className="panel">
           <div className="panel-head">
-            <div className="panel-title">Registered Students</div>
+            <div className="panel-title">Registered {terms.attendeePlural}</div>
           </div>
           <div className="table-wrap">
             <table className="ledger">
@@ -302,7 +306,7 @@ export const Users: React.FC = () => {
                 {students.length === 0 && (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: '24px' }}>
-                      No students registered in this tenant roster.
+                      No {terms.attendeePlural.toLowerCase()} registered in this tenant roster.
                     </td>
                   </tr>
                 )}
@@ -315,7 +319,7 @@ export const Users: React.FC = () => {
       {activeTab === 'lecturers' && (
         <div className="panel">
           <div className="panel-head">
-            <div className="panel-title">Registered Lecturers</div>
+            <div className="panel-title">Registered {terms.facilitatorPlural}</div>
           </div>
           <div className="table-wrap">
             <table className="ledger">

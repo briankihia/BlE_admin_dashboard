@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Chart } from 'chart.js/auto';
 import { getOverviewData, type OverviewData } from '../services/api';
 import { genLedgerRow, COURSES, type LedgerRow } from '../utils/mockData';
+import { getTerminology } from '../utils/terminology';
 
 interface OverviewProps {
   onDataSnapshot: (snapshot: any) => void;
@@ -11,6 +12,9 @@ export const Overview: React.FC<OverviewProps> = ({ onDataSnapshot }) => {
   const [data, setData] = useState<OverviewData | null>(null);
   const [selectedCourse, setSelectedCourse] = useState('All courses');
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
+  
+  const adminUser = JSON.parse(localStorage.getItem('admin_user') || '{}');
+  const terms = getTerminology(adminUser);
   
   const trendChartRef = useRef<HTMLCanvasElement | null>(null);
   const methodChartRef = useRef<HTMLCanvasElement | null>(null);
@@ -164,7 +168,7 @@ export const Overview: React.FC<OverviewProps> = ({ onDataSnapshot }) => {
         <div className="panel">
           <div className="panel-head">
             <div className="panel-title">
-              Attendance rate<span className="n">/ 12-week trend</span>
+              {terms.overviewTitle}<span className="n">/ 12-week trend</span>
             </div>
             <div className="panel-actions">
               <select 
@@ -172,7 +176,7 @@ export const Overview: React.FC<OverviewProps> = ({ onDataSnapshot }) => {
                 value={selectedCourse} 
                 onChange={(e) => setSelectedCourse(e.target.value)}
               >
-                <option>All courses</option>
+                <option>All {terms.sessionPlural.toLowerCase()}</option>
                 {COURSES.map((c, i) => (
                   <option key={i}>{c}</option>
                 ))}
@@ -187,7 +191,7 @@ export const Overview: React.FC<OverviewProps> = ({ onDataSnapshot }) => {
         <div className="panel">
           <div className="panel-head">
             <div className="panel-title">
-              Verification method<span className="n">/ 30d</span>
+              {terms.methodTitle}<span className="n">/ 30d</span>
             </div>
           </div>
           <div className="chart-wrap">
@@ -201,7 +205,7 @@ export const Overview: React.FC<OverviewProps> = ({ onDataSnapshot }) => {
         <div className="panel">
           <div className="panel-head">
             <div className="panel-title">
-              Live verification ledger<span className="n">/ streaming</span>
+              {terms.ledgerTitle}<span className="n">/ streaming</span>
             </div>
           </div>
           <div className="table-wrap">
@@ -209,8 +213,8 @@ export const Overview: React.FC<OverviewProps> = ({ onDataSnapshot }) => {
               <thead>
                 <tr>
                   <th>Time</th>
-                  <th>Student</th>
-                  <th>Course</th>
+                  <th>{terms.attendee}</th>
+                  <th>{terms.course}</th>
                   <th>Method</th>
                   <th>Outcome</th>
                 </tr>
@@ -238,7 +242,7 @@ export const Overview: React.FC<OverviewProps> = ({ onDataSnapshot }) => {
         <div className="panel">
           <div className="panel-head">
             <div className="panel-title">
-              Verification outcomes<span className="n">/ 30d</span>
+              {terms.outcomeTitle}<span className="n">/ 30d</span>
             </div>
           </div>
           <div className="chart-wrap sm">

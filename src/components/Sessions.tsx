@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import type { SessionData } from '../utils/mockData';
 import { getSessions } from '../services/api';
+import { getTerminology } from '../utils/terminology';
 
 export const Sessions: React.FC = () => {
   const [sessions, setSessions] = useState<SessionData[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const adminUser = JSON.parse(localStorage.getItem('admin_user') || '{}');
+  const terms = getTerminology(adminUser);
 
   useEffect(() => {
     getSessions().then((res) => {
@@ -19,20 +23,20 @@ export const Sessions: React.FC = () => {
 
   return (
     <>
-      <div className="section-title">Sessions</div>
+      <div className="section-title">{terms.sessionPlural}</div>
       <div className="section-sub">
-        Every lecture instance with BLE beacon lifecycle, verification counts, and presence continuity.
+        Every {terms.session.toLowerCase()} instance with BLE beacon lifecycle, verification counts, and presence continuity.
       </div>
       <div className="panel">
         <div className="table-wrap">
           <table className="ledger">
             <thead>
               <tr>
-                <th>Session</th>
-                <th>Course</th>
-                <th>Lecturer</th>
-                <th>Hall</th>
-                <th>Enrolled</th>
+                <th>{terms.session}</th>
+                <th>{terms.course}</th>
+                <th>{terms.facilitator}</th>
+                <th>{terms.location}</th>
+                <th>{terms.roster}</th>
                 <th>Verified</th>
                 <th>Left early</th>
                 <th>Avg. verify time</th>
@@ -65,7 +69,7 @@ export const Sessions: React.FC = () => {
           </table>
         </div>
         <div className="subtle-table-note">
-          Showing today's {sessions.length} sessions. BLE tokens rotate every 60s per session; stale-token rejections are logged under Security &amp; Integrity.
+          Showing today's {sessions.length} {terms.sessionPlural.toLowerCase()}. BLE tokens rotate every 60s per {terms.session.toLowerCase()}; stale-token rejections are logged under Security &amp; Integrity.
         </div>
       </div>
     </>
